@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistema de Registro</title>
+<style>
+body{margin:0;font-family:Arial;background:#eef2f3}
+.wrap{display:flex;min-height:100vh}
+.left{width:280px;background:#0a6b3f;color:#fff;padding:20px}
+.right{flex:1;padding:20px}
+input,select{width:100%;padding:8px;margin:6px 0}
+button{padding:10px 15px;margin-top:8px}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ccc;padding:8px;text-align:center}
+th{background:#0a6b3f;color:#fff}
+#admin{display:none}
+</style></head><body>
+<div class="wrap">
+<div class="left">
+<h2>Administrador</h2>
+<input id="u" placeholder="Usuario">
+<input id="p" type="password" placeholder="Contraseña">
+<button onclick="login()">Iniciar sesión</button>
+<p id="msg"></p>
+</div>
+<div class="right">
+<div id="publico">
+<h2>Registro</h2>
+<input id="nombre" placeholder="Nombre">
+<input id="apellido" placeholder="Apellido">
+<input id="telefono" placeholder="Número telefónico">
+<input id="carrera" placeholder="Carrera">
+<select id="semestre"><option value="">Semestre</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+<select id="turno"><option value="">Turno</option><option>Matutino</option><option>Vespertino</option></select>
+<button onclick="guardar()">Guardar Registro</button>
+</div>
+<div id="admin">
+<h2>Registros</h2>
+<button onclick="logout()">Cerrar sesión</button>
+<table><thead><tr><th>Nombre</th><th>Apellido</th><th>Teléfono</th><th>Carrera</th><th>Semestre</th><th>Turno</th><th>Acciones</th></tr></thead><tbody id="tb"></tbody></table>
+</div>
+</div></div>
+<script>
+function datos(){return JSON.parse(localStorage.getItem('alumnos')||'[]')}
+function setDatos(d){localStorage.setItem('alumnos',JSON.stringify(d))}
+function guardar(){
+let a={nombre:nombre.value,apellido:apellido.value,telefono:telefono.value,carrera:carrera.value,semestre:semestre.value,turno:turno.value};
+if(Object.values(a).some(v=>!v)){alert('Complete todos los campos');return;}
+let d=datos(); d.push(a); setDatos(d); alert('Guardado'); document.querySelectorAll('#publico input').forEach(i=>i.value=''); semestre.value=''; turno.value='';
+}
+function login(){
+if((u.value==='byron'&&p.value==='byron123')||(u.value==='clara'&&p.value==='clara123')){
+localStorage.setItem('admin','1'); mostrar();
+}else msg.textContent='Credenciales incorrectas';
+}
+function logout(){localStorage.removeItem('admin');mostrar();}
+function mostrar(){
+let adm=localStorage.getItem('admin');
+document.getElementById('admin').style.display=adm?'block':'none';
+if(adm){
+let h='';
+datos().forEach((r,i)=>h+=`<tr><td>${r.nombre}</td><td>${r.apellido}</td><td>${r.telefono}</td><td>${r.carrera}</td><td>${r.semestre}</td><td>${r.turno}</td><td><button onclick="edit(${i})">Editar</button><button onclick="del(${i})">Eliminar</button></td></tr>`);
+tb.innerHTML=h;
+}}
+function del(i){let d=datos();d.splice(i,1);setDatos(d);mostrar();}
+function edit(i){let d=datos(),r=d[i];nombre.value=r.nombre;apellido.value=r.apellido;telefono.value=r.telefono;carrera.value=r.carrera;semestre.value=r.semestre;turno.value=r.turno;d.splice(i,1);setDatos(d);mostrar();window.scrollTo(0,0);}
+mostrar();
+</script></body></html>
